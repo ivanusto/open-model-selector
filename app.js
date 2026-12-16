@@ -38,9 +38,9 @@ const state = {
     selectedCompareIds: ['qwen25-coder-32b', 'ornith-35b-a3b', 'gpt-oss-120b']
   },
 
-  // GB10 實測分頁
+  // 作者實測分頁
   bench: {
-    platform: 'all' // 'all' | 'dual-gb10' | 'nvidia-gb10'
+    platform: 'all' // 'all' | 'dual-gb10' | 'nvidia-gb10' | 'rtx-5060ti-16'
   },
 
   // Storage Advisor State（系統記憶體跟著選定的硬體走）
@@ -1117,7 +1117,7 @@ function renderCanIRun() {
             <span class="px-2 py-0.5 rounded-full text-[11px] bg-slate-800 text-slate-300 border border-slate-700">瀏覽器端試算</span>
           </div>
           <h2 class="text-xl font-bold text-white mt-1">硬體相容度與推理速度試算</h2>
-          <p class="text-[11px] text-slate-400 mt-1">速度欄：有作者 GB10 實測就顯示實測值；否則顯示頻寬理論上限（頻寬 ÷ 每 token 讀取的啟用權重），GB10 上各引擎實測約達上限的 ${ENGINE_EFFICIENCY_RANGE.map(x => `${Math.round(x * 100)}%`).join(' 到 ')}（Day 11）。</p>
+          <p class="text-[11px] text-slate-400 mt-1">速度欄：有作者實測（GB10 或 RTX 5060 Ti）就顯示實測值；否則顯示頻寬理論上限（頻寬 ÷ 每 token 讀取的啟用權重），GB10 上各引擎實測約達上限的 ${ENGINE_EFFICIENCY_RANGE.map(x => `${Math.round(x * 100)}%`).join(' 到 ')}（Day 11）。</p>
         </div>
 
         <button onclick="detectLocalHardware()" class="detect-hardware-btn px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-950/50 flex items-center gap-2 transition self-start lg:self-auto">
@@ -1493,7 +1493,7 @@ function updateLeaderboardRows() {
                       <div>
                         <div class="font-bold text-white flex items-center gap-1.5">
                           ${model.name}
-                          ${benchmarksFor(model.id).length ? '<span class="px-1.5 py-0.5 rounded text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">GB10 實測</span>' : ''}
+                          ${benchmarksFor(model.id).length ? '<span class="px-1.5 py-0.5 rounded text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">作者實測</span>' : ''}
                           ${model.isDay16Featured ? '<span class="px-1.5 py-0.5 rounded text-[11px] bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Day 16</span>' : ''}
                         </div>
                         <div class="text-[11px] text-slate-400 font-mono">${model.family} ｜ 上下文: ${fmtContext(model.contextWindow)}</div>
@@ -1848,13 +1848,21 @@ function toggleRadarModel(id, el) {
 }
 
 // ----------------------------------------------------
-// GB10 實測紀錄（作者單機與雙機）
+// 作者實測紀錄（單機與雙機 GB10、桌機 RTX 5060 Ti）
 // ----------------------------------------------------
 const BENCH_PLATFORMS = [
   ['all', '全部'],
   ['dual-gb10', '雙機 GB10（TP=2）'],
-  ['nvidia-gb10', '單機 GB10']
+  ['nvidia-gb10', '單機 GB10'],
+  ['rtx-5060ti-16', '桌機 RTX 5060 Ti']
 ];
+
+// 列表上的平台標籤（class 寫完整字串，Tailwind 才掃得到）
+const BENCH_PLATFORM_TAGS = {
+  'dual-gb10': { label: '雙機 GB10', cls: 'text-indigo-300' },
+  'nvidia-gb10': { label: '單機 GB10', cls: 'text-slate-400' },
+  'rtx-5060ti-16': { label: 'RTX 5060 Ti 16GB', cls: 'text-amber-300' }
+};
 
 function renderBenchmarks() {
   const container = document.getElementById('bench-container');
@@ -1879,14 +1887,14 @@ function renderBenchmarks() {
     <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 mb-8 shadow-xl">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">GB10 實測紀錄</span>
-          <h2 class="text-xl font-bold text-white mt-1">作者單機與雙機 GB10 的實測成績</h2>
+          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">作者實測紀錄</span>
+          <h2 class="text-xl font-bold text-white mt-1">作者 GB10（單機與雙機）與桌機 RTX 5060 Ti 的實測成績</h2>
           <p class="text-xs text-slate-400 mt-2 leading-relaxed max-w-3xl">
-            雙機是兩台 GB10（DGX Spark 同級）以 ConnectX-7 直連、跨機張量並行（TP=2）。Decode 是單一請求的生成速度，併發欄是 N 路同時請求的合計吞吐，Prefill 是提示處理速度，單位都是 tok/s。
+            雙機是兩台 GB10（DGX Spark 同級）以 ConnectX-7 直連、跨機張量並行（TP=2）；桌機是 RTX 5060 Ti 16GB 配 128 GB 系統記憶體，放不下的專家層由 CPU 計算。Decode 是單一請求的生成速度，併發欄是 N 路同時請求的合計吞吐，Prefill 是提示處理速度，單位都是 tok/s。
             同一列的數字出自同一套腳本；不同引擎的 token 切法不同，跨引擎只看量級，不要直接相減。${asof ? `最新一筆 ${asof}。` : ''}
           </p>
         </div>
-        <div class="flex items-center gap-2 text-xs" role="group" aria-label="平台篩選">
+        <div class="flex flex-wrap items-center gap-2 text-xs" role="group" aria-label="平台篩選">
           ${BENCH_PLATFORMS.map(([id, label]) => `
             <button onclick="setBenchPlatform('${id}')" aria-pressed="${platform === id}" class="px-3 py-1.5 rounded-lg border font-medium transition ${
               platform === id ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
@@ -1922,7 +1930,7 @@ function renderBenchmarks() {
                     <tr>
                       <td class="py-3 px-4 font-mono whitespace-nowrap">
                         <span class="text-slate-200">${b.date}</span>
-                        <span class="block text-[11px] ${b.platform === 'dual-gb10' ? 'text-indigo-300' : 'text-slate-400'}">${b.platform === 'dual-gb10' ? '雙機' : '單機'}・${b.topology}</span>
+                        <span class="block text-[11px] ${(BENCH_PLATFORM_TAGS[b.platform] || {}).cls || 'text-slate-400'}">${escapeHtml((BENCH_PLATFORM_TAGS[b.platform] || {}).label || b.platform)}・${escapeHtml(b.topology)}</span>
                       </td>
                       <td class="py-3 px-4">
                         <span class="text-slate-200">${escapeHtml(b.engine)}</span>
@@ -2105,7 +2113,7 @@ function openModelDetailModal(modelId) {
         <div>
           <h4 class="font-bold text-white mb-1">解碼速度：</h4>
           <p class="text-slate-300 leading-relaxed">${escapeHtml(model.speedDecodeRating || '無資料')}</p>
-          ${benchmarksFor(model.id).length ? `<button onclick="closeModal('model-detail-modal'); setTab('bench')" class="mt-1 text-emerald-400 hover:underline">查看 ${benchmarksFor(model.id).length} 筆 GB10 實測紀錄 &rarr;</button>` : ''}
+          ${benchmarksFor(model.id).length ? `<button onclick="closeModal('model-detail-modal'); setTab('bench')" class="mt-1 text-emerald-400 hover:underline">查看 ${benchmarksFor(model.id).length} 筆作者實測紀錄 &rarr;</button>` : ''}
         </div>
         <div>
           <h4 class="font-bold text-white mb-1">推理引擎與生態支援狀態：</h4>

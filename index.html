@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OpenModel Selector ｜ AI 開放模型選擇決策與硬體搭配矩陣</title>
-  <meta name="description" content="開放權重 LLM 選型工具：Day 16 五問決策樹、LMArena Coding 與 WebDev 分數、CanIRun 顯存與速度試算，以及作者單機與雙機 NVIDIA GB10 實測成績。每個數字都附來源。">
+  <meta name="description" content="開放權重 LLM 選型工具：Day 16 五問決策樹、LMArena Coding 與 WebDev 分數、CanIRun 顯存與速度試算，以及作者單機與雙機 NVIDIA GB10、桌機 RTX 5060 Ti 的實測成績。每個數字都附來源。">
   <link rel="canonical" href="https://ivanusto.github.io/open-model-selector/">
   <meta name="theme-color" content="rgb(31 33 30)">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="OpenModel Selector ｜ AI 開放模型選擇決策與硬體搭配矩陣">
-  <meta property="og:description" content="五問選型決策樹、Arena 天梯榜、顯存試算與 GB10 雙機實測，每個數字都附來源。">
+  <meta property="og:description" content="五問選型決策樹、Arena 天梯榜、顯存試算與作者 GB10、RTX 5060 Ti 實測，每個數字都附來源。">
   <meta property="og:url" content="https://ivanusto.github.io/open-model-selector/">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%238b9d84'/%3E%3Crect x='9' y='9' width='14' height='14' rx='2' fill='none' stroke='%231f211e' stroke-width='2.5'/%3E%3Cpath d='M13 5v4M19 5v4M13 23v4M19 23v4M5 13h4M5 19h4M23 13h4M23 19h4' stroke='%231f211e' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -27,12 +27,12 @@
   </script>
 
   <!-- 預先建置的 Tailwind CSS（npm run build:css），色票設定在 tailwind.config.js -->
-  <link rel="stylesheet" href="assets/tailwind.css?v=20261031">
+  <link rel="stylesheet" href="assets/tailwind.css?v=20261216">
 
   <!-- 本地化的前端函式庫（npm run vendor）；Chart.js 在打開雷達分頁時才載入 -->
-  <script src="vendor/icons.js?v=20261031" defer></script>
-  <script src="data.js?v=20261031" defer></script>
-  <script src="app.js?v=20261031" defer></script>
+  <script src="vendor/icons.js?v=20261216" defer></script>
+  <script src="data.js?v=20261216" defer></script>
+  <script src="app.js?v=20261216" defer></script>
 
   <style>
     /* ==========================================================
@@ -188,7 +188,7 @@
             <i data-lucide="trophy" class="w-4 h-4"></i> 天梯榜
           </button>
           <button onclick="setTab('bench')" data-tab="bench" data-variant="desktop" role="tab" aria-controls="tab-content-bench" class="nav-tab-btn px-3 py-2 rounded-xl text-sm whitespace-nowrap flex items-center gap-1.5 border border-transparent text-slate-400">
-            <i data-lucide="gauge" class="w-4 h-4"></i> GB10 實測
+            <i data-lucide="gauge" class="w-4 h-4"></i> 作者實測
           </button>
           <button onclick="setTab('storage')" data-tab="storage" data-variant="desktop" role="tab" aria-controls="tab-content-storage" class="nav-tab-btn px-3 py-2 rounded-xl text-sm whitespace-nowrap flex items-center gap-1.5 border border-transparent text-slate-400">
             <i data-lucide="hard-drive" class="w-4 h-4"></i> SSD/NAS
@@ -220,7 +220,7 @@
         <button onclick="setTab('wizard')" data-tab="wizard" data-variant="mobile" role="tab" aria-controls="tab-content-wizard" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs whitespace-nowrap text-slate-400">5問選型</button>
         <button onclick="setTab('canirun')" data-tab="canirun" data-variant="mobile" role="tab" aria-controls="tab-content-canirun" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs whitespace-nowrap text-slate-400">能跑嗎？</button>
         <button onclick="setTab('leaderboard')" data-tab="leaderboard" data-variant="mobile" role="tab" aria-controls="tab-content-leaderboard" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs whitespace-nowrap text-slate-400">天梯榜</button>
-        <button onclick="setTab('bench')" data-tab="bench" data-variant="mobile" role="tab" aria-controls="tab-content-bench" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs whitespace-nowrap text-slate-400">GB10 實測</button>
+        <button onclick="setTab('bench')" data-tab="bench" data-variant="mobile" role="tab" aria-controls="tab-content-bench" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs whitespace-nowrap text-slate-400">作者實測</button>
         <button onclick="setTab('storage')" data-tab="storage" data-variant="mobile" role="tab" aria-controls="tab-content-storage" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs whitespace-nowrap text-slate-400">SSD/NAS</button>
         <button onclick="setTab('radar')" data-tab="radar" data-variant="mobile" role="tab" aria-controls="tab-content-radar" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs whitespace-nowrap text-slate-400">評比雷達</button>
         <button onclick="setTab('day16')" data-tab="day16" data-variant="mobile" role="tab" aria-controls="tab-content-day16" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs whitespace-nowrap text-slate-400">Day 16 筆記</button>
@@ -251,7 +251,7 @@
       <div id="leaderboard-container"></div>
     </section>
 
-    <!-- Tab: GB10 實測紀錄 -->
+    <!-- Tab: 作者實測紀錄 -->
     <section id="tab-content-bench" role="tabpanel" class="tab-content-panel hidden">
       <div id="bench-container"></div>
     </section>
@@ -323,7 +323,7 @@
           </a>
         </p>
         <p class="text-[11px] text-slate-500 mt-0.5">
-          資料來源：Ivan Usto Day 16 選型方法論 ｜ LMArena（arena.ai）Text Coding 與 WebDev 榜 ｜ Hugging Face model card 與 config ｜ 作者單機與雙機 GB10 實測 ｜ CanIRun.ai 算力模型
+          資料來源：Ivan Usto Day 16 選型方法論 ｜ LMArena（arena.ai）Text Coding 與 WebDev 榜 ｜ Hugging Face model card 與 config ｜ 作者單機與雙機 GB10、桌機 RTX 5060 Ti 實測 ｜ CanIRun.ai 算力模型
         </p>
       </div>
       <div class="flex items-center gap-4 text-slate-400">
