@@ -26,8 +26,8 @@
 - **Decode 速度**：有作者實測（GB10 單機、雙機或 RTX 5060 Ti）的模型與檔位直接顯示實測值並標「實測」；其餘顯示頻寬理論上限（記憶體頻寬 ÷ 每 token 讀取的啟用權重），並註明 GB10 上各引擎實測約達上限的 45% 到 73%（Day 11）。
 
 ### 3. 開放權重 Coding 天梯榜（Arena.ai 整合）
-- 收錄 51 款開放權重模型：2026 年的 DeepSeek-V4.1-Flash（0910、1017、1214 三版）、DeepSeek-V4-Flash／V4-Pro、Kimi-K3.1-Pro／K3／K2.6、Amazon Ergo、MiMo-V2.6-Pro／Flash、GLM-5.3／5.3-Flash、ERNIE-5.5-Flash-Preview、MiniMax-M3、Qwen4-35B-A3B、Qwen3.8-27B、Qwen3.8-Flash-Next、Qwen3.6-35B-A3B、Qwen3-Coder-Next、Sage-Evolve-35B、Gemma 4（31B、26B-A4B）、Mistral Small 4／Medium 3.5、Devstral Small 2、Llama 4 Scout、Nemotron-3-Super、Nemotron 3.5 Super VL、Ling-3.2-air、Inkling-2-Mini、MiniCPM5-15B-A2.5B、gpt-oss-120b／20b、Ornith 1.5（35B、122B）、Flint 與 Flint 1.1、Nanbeige4.3（33B、3B）、ZAYA1.5-8B-Diffusion、Prelude 9B、Muse-Glimmer，以及保留作對照的上一代模型（Qwen2.5-Coder、DeepSeek-R1／V3、Llama 3.3、Codestral、Gemma 2、Yi-Coder）。
-- 12 月新增的 14 款中，9 款有作者實測；Kimi-K3.1-Pro、Amazon Ergo、Sage-Evolve-35B、ZAYA1.5-8B-Diffusion、Nanbeige4.3-3B 只依官方模型卡收錄，沒有本機實測。
+- 收錄 62 款開放權重模型：2026 年的 DeepSeek-V4.1-Flash（0910、1017、1214 三版）、DeepSeek-V4-Flash／V4-Pro、Kimi-K3.1-Pro／K3／K2.6、Amazon Ergo、Mistral 5（Flash、Nano 預覽版）、Mistral Large 4、Muse Spark Open、Beam 1.0、Inkling 2 Small、Hy4 Flash、MiMo-V2.6-Pro／Flash、GLM-5.4／5.3／5.3-Flash、ERNIE-5.5-Flash-Preview、MiniMax-M3／M3.1-Flash、Qwen4-35B-A3B、Qwen3.8-27B、Qwen3.8-Flash-Next、Qwen3.6-35B-A3B、Qwen3-Coder-Next、Sage-Evolve-35B、Gemma 4（31B、26B-A4B）、Mistral Small 4／Medium 3.5、Devstral Small 2、Llama 4 Scout、Nemotron-3-Super、Nemotron 3.5 Super VL、Nemotron-Labs-Cascade-3-30B-A3B、Ling-3.2-air、Inkling-2-Mini、MiniCPM5-15B-A2.5B、gpt-oss-120b／20b、Ornith 1.5（35B、122B）、Flint 與 Flint 1.1、Nanbeige4.3（33B、3B）、ZAYA1.5-8B-Diffusion、Prelude 9B、Muse Glimmer 1.5 與 1.0，以及保留作對照的上一代模型（Qwen2.5-Coder、DeepSeek-R1／V3、Llama 3.3、Codestral、Gemma 2、Yi-Coder）。
+- 12 月新增的 25 款中，10 款有作者實測。其餘 15 款只依官方模型卡與 config 收錄，沒有本機實測：Kimi-K3.1-Pro、Amazon Ergo、Sage-Evolve-35B、ZAYA1.5-8B-Diffusion、Nanbeige4.3-3B、Mistral 5 Nano／Flash、GLM-5.4、Nemotron-Labs-Cascade-3-30B-A3B、Inkling 2 Small、Hy4 Flash、MiniMax-M3.1-Flash、Mistral Large 4、Muse Spark Open、Beam 1.0。
 - 指標包含 LMArena Text Coding 分數、WebDev 分數、SWE-bench Verified、LiveCodeBench、HumanEval、繁中評級、JSON 紀律分、KV 每 Token 成本。
 - **每個數字都附來源**（LMArena、Hugging Face model card 與 config、繁中 Agent 考卷、作者 GB10 與 RTX 5060 Ti 實測），查不到來源的欄位一律顯示「無資料」，不以估計值填補。KV 每 Token 成本為 BF16、只計全注意力層，依 config.json 推導。
 - Agent 模式下，考過繁中 Agent 考卷的模型排在沒考過的前面；沒考過的不受 JSON 紀律門檻淘汰，推薦卡片標示「未經考卷驗證」。
@@ -37,11 +37,11 @@
 ### 4. 作者實測紀錄（GB10 單機與雙機、桌機 RTX 5060 Ti）
 - 獨立分頁「作者實測」列出作者在 NVIDIA GB10（DGX Spark 同級）與桌機 RTX 5060 Ti 16GB 上的實測：雙機是兩台以 ConnectX-7 直連、跨機張量並行（TP=2）；桌機配 128 GB 系統記憶體，放不下的 MoE 專家層由 CPU 計算。可依平台篩選。
 - 每筆紀錄包含日期、引擎與權重來源、單一請求 decode、N 路併發合計吞吐、prefill，以及品質檢查（針取回、工具呼叫、繁中考卷、簡體洩漏）。
-- 目前收錄 28 筆（雙機 13、單機 12、桌機 3）：
+- 目前收錄 35 筆（雙機 14、單機 14、桌機 7）：
   - 2026-08 到 10：Qwen3.8-27B（單機 8.08 對雙機 TP=2 14.80 t/s）、Mistral-Small-4、Ornith 1.5 35B（BF16 與 NVFP4，併發 1 到 32）、DeepSeek-V4-Flash、DeepSeek-V4.1-Flash 0910 的三種社群配方、DeepSeek-V4.1-Flash-1017 在 TensorFold Python 版與 Zig 版上的兩組成績。
-  - 2026-12 雙機：GLM-5.3-Flash（NVIDIA Hyperflare）、ERNIE-5.5-Flash-Preview（社群 vLLM 配方，prefill 約為 V4.1-Flash 的 2 倍）、DeepSeek-V4.1-Flash-1214（記憶體受限設定，能力與 1017 打平，速度不可比）。
-  - 2026-12 單機：Flint 1.1（SGLang NVFP4 單路 97、4 路 228 t/s，GB10 單機最快；llama.cpp Q8_0 69 t/s）、Nemotron 3.5 Super VL、Ling-3.2-air（MTP-3）、Inkling-2-Mini、MiniCPM5-15B-A2.5B。
-  - 2026-12 桌機 RTX 5060 Ti 16GB：Qwen4-35B-A3B（Q4_K_M 開 128K、專家部分放 CPU，約 43 t/s）、Prelude 9B（Q8_0 47、Q4_K_M 76 t/s）。
+  - 2026-12 雙機：GLM-5.3-Flash（NVIDIA Hyperflare）、ERNIE-5.5-Flash-Preview（社群 vLLM 配方，prefill 約為 V4.1-Flash 的 2 倍）、DeepSeek-V4.1-Flash-1214 的兩個社群配方（2.9bpw 記憶體吃緊、只能 2 路；2.8bpw 單路中文 57、4 路合計 128 t/s，能力都與 1017 打平）。
+  - 2026-12 單機：Flint 1.1（SGLang NVFP4 單路 97、4 路 228 t/s，GB10 單機最快；llama.cpp Q8_0 69 t/s）、Nemotron 3.5 Super VL、Ling-3.2-air（MTP-3）、Inkling-2-Mini、MiniCPM5-15B-A2.5B，以及 Qwen3.8-27B NVFP4 加 SoloSpec 或 DFlash2 投機解碼（寫程式最多 7.7 倍，繁中約 2 倍）。
+  - 2026-12 桌機 RTX 5060 Ti 16GB：Qwen4-35B-A3B（Q4_K_M 開 128K、專家部分放 CPU，約 43 t/s）、Prelude 9B（Q8_0 47、Q4_K_M 76 t/s）、Muse Glimmer 1.5（UD-Q4_K_XL 整顆放 GPU 26.5 t/s，繁中取樣 30 次零簡體）、Qwen3.6-35B-A3B（約 46 t/s）、Qwen3.8-27B（14 層放 CPU，6 t/s）。
 - 思考關不掉的模型（Inkling-2-Mini、Flint 1.1）在考卷每題 250 token 上限下會被思考吃光，另列放寬到 4,096 token 的成績。
 - 資料在 `data.js` 的 `LOCAL_BENCHMARKS`，每筆都對到模型的量化檔位；「能跑嗎？」與模型詳情會引用這些實測值。不同引擎的 token 切法不同，跨引擎只看量級。
 
